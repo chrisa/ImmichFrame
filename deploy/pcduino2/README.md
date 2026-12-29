@@ -33,7 +33,8 @@ use. The build leaves the running slideshow untouched until `deploy.sh` is run.
 The generated Docker archive is `out/immichframe-native-armv7.tar` and the local
 tag is `localhost/immichframe-native:pcduino2`. Build output is ignored by Git.
 `deploy.sh` copies the image and host configuration, loads the image, backs up
-existing configuration, then installs and starts the new service. It preserves
+existing configuration, then installs and starts the new service. A matching
+image already built on the frame is reused without retransferring the archive. It preserves
 `/home/chris/immichframe/config` and `cache`. Account credentials and the settings
 DB are never image inputs or repository files.
 

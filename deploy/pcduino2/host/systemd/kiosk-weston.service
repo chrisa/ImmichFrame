@@ -20,4 +20,3 @@ StandardError=journal
 ExecStart=/usr/local/bin/kiosk-weston
 Restart=on-failure
 RestartSec=3
-

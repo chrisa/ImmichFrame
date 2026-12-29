@@ -28,5 +28,6 @@ cp Dockerfile.native "$context/Dockerfile"
 tar -C "$context" -czf "$out/native-context.tar.gz" .
 scp "${ssh_options[@]}" "$out/native-context.tar.gz" "$host:/tmp/immichframe-native-context.tar.gz"
 ssh "${ssh_options[@]}" "$host" 'set -eu; mkdir -p /home/chris/immichframe-image-build; tar -xzf /tmp/immichframe-native-context.tar.gz -C /home/chris/immichframe-image-build; cd /home/chris/immichframe-image-build; sudo docker build -t localhost/immichframe-native:pcduino2 .'
+ssh "${ssh_options[@]}" "$host" 'sudo docker image inspect --format "{{.Id}}" localhost/immichframe-native:pcduino2' > "$out/image-id"
 ssh "${ssh_options[@]}" "$host" 'sudo docker save localhost/immichframe-native:pcduino2' > "$out/immichframe-native-armv7.tar"
 echo "Built ARMv7 image on $host; archive: $out/immichframe-native-armv7.tar"

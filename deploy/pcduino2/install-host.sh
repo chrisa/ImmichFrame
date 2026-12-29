@@ -7,7 +7,10 @@ cd "$(dirname "$0")"
 backup=/root/pcduino2-deploy-backup-$(date +%Y%m%d-%H%M%S)
 sudo mkdir -p "$backup"
 for path in /etc/default/flash-kernel /boot/boot.scr /etc/flash-kernel/dtbs/sun4i-a10-pcduino2.dtb /etc/systemd/system/immichframe.service /etc/systemd/system/immichframe-native.service /etc/xdg/weston/kiosk.ini; do
-    if [ -f "$path" ]; then sudo cp --parents -a "$path" "$backup/"; fi
+    if [ -f "$path" ]; then
+        sudo mkdir -p "$backup$(dirname "$path")"
+        sudo cp -a "$path" "$backup$path"
+    fi
 done
 # Compile the DTB before stopping the working display.
 sh boot/build-dtb.sh
