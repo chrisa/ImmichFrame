@@ -1,8 +1,11 @@
 # ARM runtime build: context is prepared by deploy/pcduino2/build-image.sh.
 # .NET and web artifacts are built on the workstation; native C is built on ARM.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS native-base
-USER root
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS dotnet-runtime
+FROM docker.io/library/debian:bookworm-slim AS native-base
+COPY --from=dotnet-runtime /usr/share/dotnet/ /usr/share/dotnet/
+ENV DOTNET_ROOT=/usr/share/dotnet PATH="/usr/share/dotnet:${PATH}" DOTNET_RUNNING_IN_CONTAINER=true
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates libicu72 libssl3 libstdc++6 zlib1g tzdata \
     libsdl2-2.0-0 libsdl2-ttf-2.0-0 libgdk-pixbuf-2.0-0 \
     libegl1 libgles2 libgl1-mesa-dri fonts-dejavu-core python3 tini \
     && rm -rf /var/lib/apt/lists/*
@@ -16,6 +19,9 @@ COPY native/ ./
 RUN sh build-display.sh
 
 FROM native-base AS final
+# SDL's Wayland/EGL path also dlopens libGL; development dependencies hid this.
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 \
+    && rm -rf /var/lib/apt/lists/*
 ARG VERSION=1.0.25.0
 LABEL org.opencontainers.image.source="https://github.com/chrisa/ImmichFrame"
 WORKDIR /app

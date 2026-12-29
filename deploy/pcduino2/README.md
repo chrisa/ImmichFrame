@@ -26,7 +26,11 @@ to fetch the runtime base and Debian/Ubuntu packages on the first build.
 Subsequent builds use the two machines' normal image-layer caches.
 
 Everything is built from source: API, frontend, native library, startup helper,
-fonts and SDL/GLES2 runtime dependencies. Nothing is extracted from the previous
+fonts and SDL/GLES2 runtime dependencies. The runtime filesystem and graphics
+libraries use Debian Bookworm to match the host compositor; .NET itself is
+copied from Microsoft's ARMv7 ASP.NET runtime image. The final runtime includes
+libGL explicitly because SDL loads it dynamically, even for GLES2. Nothing is
+extracted from the previous
 published image. The standard upstream Dockerfile remains available for web-only
 use. The build leaves the running slideshow untouched until `deploy.sh` is run.
 
@@ -138,6 +142,6 @@ sudo systemctl enable --now immichframe-native
 
 The former native service's boot-progress drop-in is retained. Restore the
 backed-up files under their original `/etc` and `/boot` paths if undoing boot
-configuration, then run `systemctl daemon-reload`. The legacy published-image
-container remains stopped; do not run it against the same settings database
-alongside this server.
+configuration, then run `systemctl daemon-reload`. The legacy published image is retained locally; Compose may replace its
+container. Do not run it against the same settings database alongside this
+server.

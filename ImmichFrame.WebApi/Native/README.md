@@ -11,7 +11,9 @@ black transitions and optional slow zoom/pan. Effects use the existing admin
 settings. The first photo appears immediately; TransitionDuration=0 cuts.
 The clock stays stationary while photo metadata fades with its image.
 
-SDL prefers GLES2, falling back to software. On the pcDuino2, moving frames cost
+SDL prefers GLES2, falling back to software. Startup logs include the actual
+GL renderer (Mali400 on the frame), since GLES2 can otherwise hide a software
+llvmpipe fallback. On the pcDuino2, moving frames cost
 90–130 ms in software versus 10–13 ms with GLES2, which sustained 20 fps in the
 Wayland generated-pattern check. The managed loop redraws only during effects
 or when text/settings change. Memory includes the current photo/backdrop and,

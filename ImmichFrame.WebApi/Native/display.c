@@ -66,7 +66,15 @@ int frame_open(int w, int h) {
     if(!renderer)renderer=SDL_CreateRenderer(window,-1,SDL_RENDERER_SOFTWARE);
     if(!renderer) return -1;
     SDL_RendererInfo info;
-    if(SDL_GetRendererInfo(renderer,&info)==0)SDL_Log("ImmichFrame renderer: %s",info.name);
+    if(SDL_GetRendererInfo(renderer,&info)==0) {
+        SDL_Log("ImmichFrame renderer: %s",info.name);
+        if(SDL_strcmp(info.name,"opengles2")==0) {
+            typedef const unsigned char *(*GetString)(unsigned int);
+            GetString get_string=(GetString)SDL_GL_GetProcAddress("glGetString");
+            const unsigned char *name=get_string ? get_string(0x1F01) : NULL;
+            if(name)SDL_Log("ImmichFrame GL renderer: %s",name);
+        }
+    }
     font=TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",24);
     clock_font=TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",56);
     info_font=TTF_OpenFont("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",20);
