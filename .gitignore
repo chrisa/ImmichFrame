@@ -457,3 +457,20 @@ $RECYCLE.BIN/
 ## Ignore Settings file
 ImmichFrame/Settings.json
 ImmichFrame.WebApi/Config/Settings.json
+# Local pcDuino builds and private configuration
+/deploy/pcduino2/out/
+**/libimmichframe-display.so
+**/test-display
+**/test-wayland
+*.db
+*.db-shm
+*.db-wal
+/deploy/pcduino2/native.env
+/deploy/pcduino2/boot/*.dtb
+/deploy/pcduino2/boot/*.dtbo
+/deploy/pcduino2/host/nand-module/*.o
+/deploy/pcduino2/host/nand-module/*.ko
+/deploy/pcduino2/host/nand-module/*.mod*
+/deploy/pcduino2/host/nand-module/.*.cmd
+/deploy/pcduino2/host/nand-module/Module.symvers
+/deploy/pcduino2/host/nand-module/modules.order

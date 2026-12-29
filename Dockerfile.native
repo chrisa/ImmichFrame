@@ -1,0 +1,35 @@
+# ARM runtime build: context is prepared by deploy/pcduino2/build-image.sh.
+# .NET and web artifacts are built on the workstation; native C is built on ARM.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS native-base
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libsdl2-2.0-0 libsdl2-ttf-2.0-0 libgdk-pixbuf-2.0-0 \
+    libegl1 libgles2 libgl1-mesa-dri fonts-dejavu-core python3 tini \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM native-base AS bridge
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential pkg-config libsdl2-dev libsdl2-ttf-dev libgdk-pixbuf-2.0-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /native
+COPY native/ ./
+RUN sh build-display.sh
+
+FROM native-base AS final
+ARG VERSION=1.0.25.0
+LABEL org.opencontainers.image.source="https://github.com/chrisa/ImmichFrame"
+WORKDIR /app
+COPY app/ ./
+COPY --from=bridge /native/libimmichframe-display.so ./
+COPY native/boot-progress.py ./
+COPY native/native-entrypoint.sh ./
+RUN mkdir -p /app/Config /app/ImageCache /run/user/1000 \
+    && chmod 755 /app/native-entrypoint.sh && chmod 700 /run/user/1000 \
+    && chown -R 1000:1000 /app/Config /app/ImageCache /run/user/1000
+ENV APP_VERSION=$VERSION IMMICHFRAME_NATIVE_DISPLAY=1 \
+    IMMICHFRAME_CONFIG_PATH=/app/Config ASPNETCORE_URLS=http://0.0.0.0:8080 \
+    SDL_VIDEODRIVER=wayland XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-kiosk
+USER 1000:1000
+EXPOSE 8080
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/app/native-entrypoint.sh"]
+CMD ["dotnet", "ImmichFrame.WebApi.dll"]

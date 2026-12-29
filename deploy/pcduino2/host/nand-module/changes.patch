@@ -1,0 +1,29 @@
+--- a/sunxi_nand.c
++++ b/sunxi_nand.c
+@@ -1759,6 +1759,8 @@
+ 	}
+ }
+ 
++#include "h27ubg8t2btr.h"
++
+ static int sunxi_nand_attach_chip(struct nand_chip *nand)
+ {
+ 	const struct nand_ecc_props *requirements =
+@@ -1766,6 +1768,17 @@
+ 	struct nand_ecc_ctrl *ecc = &nand->ecc;
+ 	struct device_node *np = nand_get_flash_node(nand);
+ 	int ret;
++	static const u8 h27ubg8t2btr_id[] = { 0xad, 0xd7, 0x94, 0xda, 0x74, 0xc3 };
++
++	pr_info("sunxi_nand: full NAND ID %*ph\n", nand->id.len, nand->id.data);
++	if (nand->id.len == sizeof(h27ubg8t2btr_id) &&
++	    !memcmp(nand->id.data, h27ubg8t2btr_id, sizeof(h27ubg8t2btr_id)) &&
++	    nand_to_mtd(nand)->writesize == 8192 &&
++	    nand_to_mtd(nand)->erasesize == 2097152) {
++		mtd_set_pairing_scheme(nand_to_mtd(nand), &h27ubg8t2btr_pairing);
++		nand->options |= NAND_NO_SUBPAGE_WRITE;
++		pr_info("sunxi_nand: H27UBG8T2BTR lower-page SLC emulation enabled\n");
++	}
+ 
+ 	if (nand->bbt_options & NAND_BBT_USE_FLASH)
+ 		nand->bbt_options |= NAND_BBT_NO_OOB;

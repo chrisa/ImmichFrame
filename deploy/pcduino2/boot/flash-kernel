@@ -1,0 +1,2 @@
+LINUX_KERNEL_CMDLINE="console=tty0 video=HDMI-A-1:800x600@75e systemd.show_status=1"
+LINUX_KERNEL_CMDLINE_DEFAULTS=""

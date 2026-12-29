@@ -1,0 +1,27 @@
+version: "3.8"
+services:
+  immichframe:
+    image: localhost/immichframe-native:pcduino2
+    container_name: immichframe-native
+    user: "1000:1000"
+    # systemd owns restart and boot ordering.
+    restart: "no"
+    stop_grace_period: 30s
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: Europe/London
+    group_add:
+      - "${RENDER_GID:?Set RENDER_GID in native.env}"
+      - "${VIDEO_GID:?Set VIDEO_GID in native.env}"
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - /home/chris/immichframe/config:/app/Config
+      - /home/chris/immichframe/cache:/app/ImageCache
+      - /run/user/1000/wayland-kiosk:/run/user/1000/wayland-kiosk
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

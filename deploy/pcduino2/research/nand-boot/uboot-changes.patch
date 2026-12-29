@@ -1,0 +1,12 @@
+diff --git a/include/configs/sunxi-common.h b/include/configs/sunxi-common.h
+index b29a25d5..09a6a549 100644
+--- a/include/configs/sunxi-common.h
++++ b/include/configs/sunxi-common.h
+@@ -287,6 +287,7 @@
+ #endif
+ 
+ #define CFG_EXTRA_ENV_SETTINGS \
++	"video-mode=sunxi:800x600-24@60,monitor=hdmi,hpd=0,edid=0\0" \
+ 	CONSOLE_ENV_SETTINGS \
+ 	MEM_LAYOUT_ENV_SETTINGS \
+ 	MEM_LAYOUT_ENV_EXTRA_SETTINGS \

@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+/sbin/modprobe sunxi_nand
+/sbin/modprobe ubi
+mtd_number=
+for path in /sys/class/mtd/mtd[0-9]*; do
+	[ -f "$path/name" ] || continue
+	if [ "$(cat "$path/name")" = data-slc ]; then
+		mtd_number=${path##*/mtd}
+		break
+	fi
+done
+[ -n "$mtd_number" ] || { echo 'data-slc MTD partition missing' >&2; exit 1; }
+if [ ! -d /sys/class/ubi/ubi0 ]; then
+	# Account for the existing bad-block markings and reserve 43 more PEBs.
+	/usr/sbin/ubiattach /dev/ubi_ctrl -m "$mtd_number" -b 240
+fi
+[ "$(cat /sys/class/ubi/ubi0/mtd_num)" = "$mtd_number" ]
+mkdir -p /mnt/nand
+if ! mountpoint -q /mnt/nand; then
+	mount -t ubifs ubi0:data /mnt/nand
+fi

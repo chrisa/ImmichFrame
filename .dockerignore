@@ -39,3 +39,11 @@ ImmichFrame.Android/
 ImmichFrame.Desktop/
 Makefile
 PrivacyPolicy.md
+# pcDuino artifacts are not image build inputs
+deploy/pcduino2/out
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.so
+**/test-display
+**/test-wayland

@@ -1,0 +1,46 @@
+/dts-v1/;
+/plugin/;
+
+/* A10 parallel NAND bus, chip select 0 and ready/busy 0. */
+&{/soc/pinctrl@1c20800} {
+	nand_pins: nand-pins {
+		pins = "PC0", "PC1", "PC2", "PC4", "PC5", "PC6",
+		       "PC8", "PC9", "PC10", "PC11", "PC12", "PC13",
+		       "PC14", "PC15", "PC16";
+		function = "nand0";
+	};
+};
+
+&{/soc/nand-controller@1c03000} {
+	pinctrl-names = "default";
+	pinctrl-0 = <&nand_pins>;
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	nand@0 {
+		reg = <0>;
+		allwinner,rb = <0>;
+		nand-ecc-mode = "hw";
+		/* Let the NAND ID/ONFI data supply the ECC requirements.
+		 * Do not enable an on-flash bad-block table during probing.
+		 */
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "boot-raw";
+				reg = <0x0 0x01000000>;
+			};
+
+			partition@1000000 {
+				label = "data-slc";
+				reg = <0x01000000 0xff000000>;
+				slc-mode;
+			};
+		};
+	};
+};

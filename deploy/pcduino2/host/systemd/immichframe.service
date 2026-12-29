@@ -1,0 +1,18 @@
+[Unit]
+Description=ImmichFrame native display container
+Requires=docker.service kiosk-weston.service
+After=docker.service kiosk-weston.service
+PartOf=kiosk-weston.service
+Conflicts=immichframe-native.service kiosk-browser.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/chris/immichframe
+ExecStart=/usr/bin/docker-compose --env-file native.env -f compose.native.yaml up --no-build --abort-on-container-exit
+ExecStop=/usr/bin/docker-compose --env-file native.env -f compose.native.yaml stop
+Restart=always
+RestartSec=5
+TimeoutStopSec=45
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=pcDuino2 NAND data filesystem
+After=local-fs.target systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/mount-nand-data
+ExecStop=/bin/umount /mnt/nand
+
+[Install]
+WantedBy=multi-user.target

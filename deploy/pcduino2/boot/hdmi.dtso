@@ -1,0 +1,29 @@
+/dts-v1/;
+/plugin/;
+
+/* The upstream pcDuino DT leaves the display disabled and unconnected. */
+&{/display-engine} {
+	status = "okay";
+};
+
+&{/soc/hdmi@1c16000} {
+	status = "okay";
+};
+
+&{/soc/hdmi@1c16000/ports/port@1} {
+	hdmi_out: endpoint {
+		remote-endpoint = <&connector_in>;
+	};
+};
+
+&{/} {
+	hdmi-connector {
+		compatible = "hdmi-connector";
+		type = "a";
+		port {
+			connector_in: endpoint {
+				remote-endpoint = <&hdmi_out>;
+			};
+		};
+	};
+};

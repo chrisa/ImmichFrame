@@ -1,3 +1,6 @@
+> This fork includes the pcDuino2 native display and its reproducible local image,
+> boot configuration and service setup. See [deploy/pcduino2](deploy/pcduino2/README.md).
+
 [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
