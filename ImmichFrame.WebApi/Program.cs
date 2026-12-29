@@ -142,6 +142,9 @@ builder.Services.AddAuthentication("ImmichFrameScheme")
     .AddScheme<AuthenticationSchemeOptions, ImmichFrameAuthenticationHandler>("ImmichFrameScheme", options => { })
     .AddScheme<AuthenticationSchemeOptions, ImmichFrameAdminAuthenticationHandler>(ImmichFrameAdminAuthenticationHandler.SchemeName, options => { });
 
+if (Environment.GetEnvironmentVariable("IMMICHFRAME_NATIVE_DISPLAY") == "1")
+    builder.Services.AddHostedService<ImmichFrame.WebApi.Native.NativeDisplayService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
