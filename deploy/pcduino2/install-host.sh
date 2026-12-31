@@ -14,6 +14,8 @@ for path in /etc/default/flash-kernel /boot/boot.scr /etc/flash-kernel/dtbs/sun4
 done
 # Compile the DTB before stopping the working display.
 sh boot/build-dtb.sh
+bash host/install-hdmi-dkms.sh
+bash host/install-wifi-dkms.sh
 for service in immichframe-native immichframe-boot-progress immichframe kiosk-browser; do
     if systemctl cat "$service" >/dev/null 2>&1; then sudo systemctl stop "$service"; fi
 done
@@ -33,7 +35,8 @@ sudo install -m 644 boot/10-pcduino2-hdmi /etc/flash-kernel/ubootenv.d/10-pcduin
 sudo install -m 644 boot/sun4i-a10-pcduino2.dtb /etc/flash-kernel/dtbs/
 sudo /usr/sbin/flash-kernel
 sudo systemctl daemon-reload
-sudo systemctl enable docker nand-data immichframe
+sudo systemctl disable nand-data
+sudo systemctl enable docker immichframe
 sudo systemctl restart kiosk-weston
 sudo systemctl start immichframe
 printf 'Backup: %s\n' "$backup"

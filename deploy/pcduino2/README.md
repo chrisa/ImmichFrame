@@ -2,10 +2,40 @@
 
 This is the source of truth for the local picture frame. Clone
 `git@github.com:chrisa/ImmichFrame.git` and use the `pcduino-native` branch.
-The host runs Debian Bookworm and the stock `6.1.0-59-armmp` kernel. Weston
+The host runs Debian Trixie and kernel `6.12.122+deb13-armmp`, with
+local HDMI and Wi-Fi fixes maintained through DKMS. Weston
 owns HDMI; one locally built ARMv7 container runs the API/admin UI, native
 SDL/GLES2 slideshow and startup indicator. Photos/settings use the same backend
 as the web client. There is no browser in the display path.
+
+## Trixie host update (30 December 2026)
+
+The host now runs Debian Trixie with `6.12.122+deb13-armmp`. Wi-Fi uses
+`rtl8xxxu` and needs `firmware-realtek`. Weston 14 uses `--backend=drm`
+without the removed `--tty` option. The HDMI-only DTB build retains the early
+framebuffer workaround and leaves NAND disabled; the NAND instructions below
+are historical.
+
+The 6.12 HDMI connector state check rejects modes with an uninitialised TMDS
+rate. `host/hdmi-dkms` backports upstream commit
+`84e541b1e58e04d808e1bb13ef566ffbe87aa89b` into the HDMI module only.
+Run `bash host/install-hdmi-dkms.sh` on the board to install it with matching
+headers. DKMS rebuilds it for subsequent 6.12 kernels. See its README for
+source provenance and removal instructions. Deployment installs this DKMS
+package and keeps NAND mounting disabled.
+
+The unused Ethernet port is managed by NetworkManager; remove the legacy
+`auto end0` / `iface end0 inet dhcp` stanza from `/etc/network/interfaces`
+to avoid boot waiting for DHCP when there is no carrier.
+
+## Wi-Fi group rekey fix (31 December 2026)
+
+`host/wifi-dkms` backports the upstream rtl8xxxu group-key slot fix onto
+6.12.122. This addresses broadcast reception failing after GTK renewal while
+unicast/Tailscale remains functional. Run `bash host/install-wifi-dkms.sh` on
+the board; deployment installs both HDMI and Wi-Fi DKMS packages. A reboot
+loads the new Wi-Fi driver. The Wi-Fi DKMS README records patch provenance,
+removal and the AP rekey test procedure.
 
 ## Build and deploy from the workstation
 

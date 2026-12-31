@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
 card=$(basename "$(readlink -f /dev/dri/by-path/platform-display-engine-card)")
-exec /usr/bin/weston --backend=drm-backend.so --tty=7 \
+exec /usr/bin/weston --backend=drm \
     --drm-device="$card" --socket=wayland-kiosk \
     --modules=systemd-notify.so --config=/etc/xdg/weston/kiosk.ini
